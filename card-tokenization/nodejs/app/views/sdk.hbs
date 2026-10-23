@@ -7,16 +7,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{{title}}</title>
     <link rel="stylesheet" href="/css/syncfy.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css"
+          integrity="sha512-hasIneQUHlh06VNBe7f6ZcHmeRTLIaQWFd43YriJ0UND19bvYRauxthDg8E4eVNPm9bRUhr5JGeqH7FRFXQu5g=="
+          crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
 
 <body>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/go.min.js"></script>
-<script>hljs.highlightAll();</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"
+        integrity="sha512-D9gUyxqja7hBtkWpPWGt9wfbfaMGVt9gnyCvYa+jojwwPHLCzUm5i8rpk7vD7wNee9bA35eYIjobYPaQuKS1MQ=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"
+        integrity="sha512-Tj35Q81ghoSFK84ee0H7qn2IjAyKwZQ9oYJDjtBmKOmlSz3MUqHrXxoMxIR9GrXzFakEiSV/VMrWwyAp45Bqjw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script nonce="{{nonce}}">hljs.highlightAll();</script>
     <script type="text/javascript" src="https://cdn.firstoken.co/captures/js/2.3/sdk.js" integrity="sha256-D0P+mQ7N6E0tbReEGYNTjoGqRmWUX87oCLd8PNvs5vg=" crossorigin="anonymous"></script>
 
-<form id="collect-form" method="post">
+<form id="collect-form" method="post" data-key="{{key}}" data-env="{{env}}">
     <div class="form-field-group ">
         <div id="cc-holder" class="form-field regular-field"></div>
         <div id="cc-number" class="form-field regular-field"></div>
@@ -30,12 +36,15 @@
 </form>
 <div id="token-result"></div>
 
-<script>
+<script nonce="{{nonce}}">
+    const collectForm = document.getElementById("collect-form");
+    const PUBLIC_KEY = collectForm.dataset.key;
+    const SDK_ENV = collectForm.dataset.env;
     const cardNumberInput = document.getElementById("cc-number");
     const cardExpDateInput = document.getElementById("cc-expiration-date");
     const cardHolderInput = document.getElementById("cc-holder");
     const cardCVVInput = document.getElementById("cc-cvv");
-    const FT = window.FTCaptures.init("{{key}}", "{{env}}", function (state) { });
+    const FT = window.FTCaptures.init(PUBLIC_KEY, SDK_ENV, function (state) { });
     const css = {
         "color": "#000",
         "::placeholder": {
@@ -102,19 +111,21 @@
         form.addEventListener('submit', async function (e) {
             e.preventDefault();
             try {
-                const validationResults = await FTCaptures.validate("{{key}}");
+                const validationResults = await FTCaptures.validate(PUBLIC_KEY);
                 console.log(validationResults)
                 if (!validationResults.hasErrors) {
-                    const tokenizationResult = await FTCaptures.tokenize("{{key}}");
+                    const tokenizationResult = await FTCaptures.tokenize(PUBLIC_KEY);
                     Inputresult.value = tokenizationResult.card_number;
-                    console.log(JSON.stringify(tokenizationResult));
                     const tokenResultDiv = document.getElementById('token-result');
-                    const formattedResult = JSON.stringify(tokenizationResult, null, 2);
-                    tokenResultDiv.innerHTML = `<pre><code class="json">${formattedResult}</code></pre>`;
-                    hljs.highlightElement(tokenResultDiv.querySelector('code'));
+                    const pre = document.createElement('pre');
+                    const code = document.createElement('code');
+                    code.className = 'json';
+                    code.textContent = JSON.stringify(tokenizationResult, null, 2);
+                    pre.appendChild(code);
+                    tokenResultDiv.replaceChildren(pre);
+                    hljs.highlightElement(code);
                 }
                 else {
-                    const errorElement = document.querySelector('#error-forms');
                     const fieldsValidate = validationResults.fields
                     cardNumberInput.classList.remove("error");
                     cardCVVInput.classList.remove("error");
