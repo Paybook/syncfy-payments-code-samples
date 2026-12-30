@@ -6,7 +6,7 @@ Este proyecto proporciona un ejemplo de cómo tokenizar de manera segura los dat
 
 Antes de comenzar, asegúrate de tener instalado:
 
-- Node.js (22.1.0)
+- Node.js (22.23.5 o posterior)
 - npm (10.7.0)
 
 
